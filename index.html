@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contenido vs Habilidad · Explora · La Copa del Aula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --paper:#FAF7F2; --ink:#0B0B0B; --terra:#C8553D; --pine:#234B3D; --muted:#6f6a62; --line:rgba(11,11,11,.14); }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; }
+  .wrap{ max-width:960px; margin:0 auto; padding:32px 22px 60px; }
+  .kick{ font-family:'Inter'; font-weight:700; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--terra); }
+  h1{ font-family:'Fraunces'; font-weight:900; font-size:2.1em; line-height:1.05; margin:.15em 0 .1em; }
+  h2{ font-family:'Fraunces'; font-weight:600; font-size:1.5em; line-height:1.1; margin:.2em 0 .3em; }
+  h3{ font-family:'Fraunces'; font-weight:600; font-size:1.15em; margin:.6em 0 .2em; }
+  .intro{ font-size:1.05em; color:#2a2722; max-width:34em; }
+  .sub{ font-family:'Fraunces'; font-style:italic; color:var(--muted); }
+
+  .cards{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:22px; }
+  .card{ border:1.5px solid var(--line); border-radius:16px; padding:22px 22px; cursor:pointer; background:#fff;
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s; }
+  .card:hover{ transform:translateY(-3px); box-shadow:0 16px 34px -22px rgba(0,0,0,.45); border-color:var(--terra); }
+  .card .n{ font-family:'Inter'; font-weight:700; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--terra); }
+  .card h3{ margin:.15em 0 .15em; font-size:1.25em; }
+  .card p{ margin:0; font-size:.92em; color:#403c36; }
+  .card.done{ border-color:var(--pine); background:rgba(35,75,61,.05); }
+  .card.done .n::after{ content:" · visto ✓"; color:var(--pine); }
+
+  .counter{ margin-top:20px; font-size:.95em; color:var(--muted); }
+  .counter b{ color:var(--terra); }
+  .landing{ margin-top:18px; padding:18px 20px; border-left:3px solid var(--terra); background:rgba(200,85,61,.05); border-radius:0 12px 12px 0; }
+  .landing p{ margin:0; font-family:'Fraunces'; font-style:italic; font-size:1.05em; }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+  .home.hidden{ display:none; }
+  .back{ display:inline-flex; align-items:center; gap:6px; border:none; background:none; color:var(--terra);
+    font-family:'Inter'; font-weight:700; font-size:.9em; cursor:pointer; padding:6px 0; margin-bottom:8px; }
+  .back:hover{ text-decoration:underline; }
+
+  .panel{ border:1.5px solid var(--line); border-radius:16px; padding:26px 28px; background:#fff; }
+  .panel p{ font-size:1.02em; color:#2a2722; }
+  .panel ul{ padding-left:1.1em; } .panel li{ margin:.3em 0; }
+  .tag{ color:var(--terra); font-weight:700; }
+  .refs{ margin-top:18px; font-size:.82em; color:var(--muted); }
+  .refs b{ color:var(--ink); }
+
+  .videobox{ position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; }
+  .videobox iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .note{ margin-top:12px; font-size:.85em; color:var(--muted); border:1px dashed var(--line); border-radius:10px; padding:12px 14px; }
+
+  table.cmp{ width:100%; border-collapse:collapse; margin-top:10px; font-size:.92em; }
+  table.cmp th, table.cmp td{ border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  table.cmp th{ background:rgba(200,85,61,.08); font-family:'Inter'; font-weight:700; }
+
+  /* slideshow */
+  .slide{ display:none; min-height:240px; }
+  .slide.on{ display:block; }
+  .slide .big{ font-family:'Fraunces'; font-weight:900; font-size:1.7em; line-height:1.08; }
+  .nav{ display:flex; align-items:center; justify-content:space-between; margin-top:18px; }
+  .nav button{ border:1.5px solid var(--terra); background:#fff; color:var(--terra); font-family:'Inter'; font-weight:700;
+    border-radius:999px; padding:8px 18px; cursor:pointer; }
+  .nav button:disabled{ opacity:.35; cursor:default; }
+  .dots{ font-size:.85em; color:var(--muted); letter-spacing:.05em; }
+
+  .req{ display:inline-block; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#fff;
+    background:var(--terra); border-radius:5px; padding:2px 7px; margin-left:6px; vertical-align:middle; }
+  .card.must{ border-color:var(--terra); }
+  .counter b{ color:var(--terra); } #need{ color:var(--muted); }
+  /* diagnostic */
+  .dg .q{ font-family:'Fraunces'; font-weight:600; font-size:1.25em; margin:.4em 0 .6em; }
+  .dg input[type=text]{ width:100%; font-family:'Inter'; font-size:1em; padding:11px 14px; border:1.5px solid var(--line); border-radius:10px; background:var(--paper); }
+  .dg input[type=text]:focus{ outline:none; border-color:var(--terra); }
+  .dg .opts{ display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+  .dg .opt{ flex:1 1 220px; border:1.5px solid var(--line); border-radius:12px; background:#fff; padding:16px 18px; cursor:pointer; text-align:left; font-family:'Inter'; transition:transform .1s, border-color .1s; }
+  .dg .opt:hover{ border-color:var(--terra); transform:translateY(-2px); }
+  .dg .opt b{ display:block; font-family:'Fraunces'; font-size:1.12em; margin-bottom:2px; }
+  .dg .opt span{ font-size:.88em; color:var(--muted); }
+  .dg .step{ display:none; } .dg .step.on{ display:block; }
+  .dg .result{ display:none; margin-top:16px; border-left:3px solid var(--pine); background:rgba(35,75,61,.05); border-radius:0 12px 12px 0; padding:16px 18px; }
+  .dg .result.show{ display:block; }
+  .dg .result h4{ font-family:'Fraunces'; font-weight:900; font-size:1.2em; margin:.1em 0 .3em; color:var(--pine); }
+  .dg .result ul{ padding-left:1.1em; } .dg .result li{ margin:.25em 0; font-size:.95em; }
+  .dg .again{ margin-top:14px; border:none; background:none; color:var(--terra); font-family:'Inter'; font-weight:700; cursor:pointer; text-decoration:underline; padding:0; }
+  .dg .dgprog{ font-weight:700; color:var(--terra); font-size:.85em; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+  .dg label{ display:block; font-weight:700; font-size:.92em; margin:12px 0 4px; }
+  .dg label .lh{ font-weight:400; color:var(--muted); font-size:.9em; }
+  .dg .wallnote{ border-left:3px solid var(--terra); background:rgba(200,85,61,.06); padding:12px 14px; border-radius:0 10px 10px 0; margin-bottom:14px; font-size:.95em; }
+  .dg .wallnote b{ color:var(--terra); }
+  .dgcard{ border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:12px; background:#fff; font-size:.92em; }
+  .dgcard h5{ font-family:'Fraunces'; font-weight:700; margin:0 0 6px; font-size:1.05em; }
+  .dgcard .doorline{ margin:3px 0; } .dgcard .doorline b{ color:var(--pine); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="home" id="home">
+    <div class="kick">La Copa del Aula · Día 2 · Sesión 3</div>
+    <h1>¿Contenido o habilidad?</h1>
+    <p class="intro">La pregunta que decide todo rediseño. Antes de abrir puertas, hay que saber qué mide cada tarea. Ve el <b>video</b> (obligatorio) y elige <b>dos rutas más</b>: tres de cinco, a tu ritmo.</p>
+
+    <div class="cards">
+      <div class="card must" data-view="video">
+        <div class="n">Ruta 1 · Video <span class="req">Obligatorio</span></div>
+        <h3>El DUA en video</h3>
+        <p>Una panorámica potente del enfoque. Empieza por aquí.</p>
+      </div>
+      <div class="card" data-view="relato">
+        <div class="n">Ruta 2 · El relato</div>
+        <h3>El cero de Diego</h3>
+        <p>Una historia de aula que muestra la diferencia en acción.</p>
+      </div>
+      <div class="card" data-view="presentacion">
+        <div class="n">Ruta 3 · La presentación</div>
+        <h3>Contenido vs habilidad, paso a paso</h3>
+        <p>Cómo esta pregunta decide qué es muro y qué es puerta.</p>
+      </div>
+      <div class="card" data-view="articulo">
+        <div class="n">Ruta 4 · El artículo</div>
+        <h3>El marco, con ejemplos</h3>
+        <p>La idea completa, ejemplos por nivel y referencias.</p>
+      </div>
+      <div class="card" data-view="diagnostico">
+        <div class="n">Ruta 5 · El diagnóstico</div>
+        <h3>Pon una tarea a prueba</h3>
+        <p>Herramienta paso a paso: mete una tarea tuya y sal con sus puertas.</p>
+      </div>
+    </div>
+
+    <div class="counter">Rutas exploradas: <b><span id="cnt">0</span> de 3</b> · <span id="need">el video es obligatorio, velo primero.</span></div>
+    <div class="landing">
+      <p>Regla de oro: si es <b>contenido</b>, el formato es una puerta que puedes abrir. Si es <b>habilidad</b>, esa habilidad es el muro y se queda. Mismo muro, más puertas.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="view" id="video">
+    <button class="back" data-back>&#8249; Volver a las rutas</button>
+    <h2>El DUA en video</h2>
+    <div class="videobox">
+      <iframe src="https://www.youtube-nocookie.com/embed/qFKoR7NaxNw" title="DUA" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="note"><b>Nota:</b> este video da una gran panorámica del DUA. No usa las palabras "contenido vs habilidad": esa lente la afinas en las otras rutas. Para cambiarlo por tu propio video de HeyGen, reemplaza el ID <code>qFKoR7NaxNw</code> por el de tu video de YouTube.</div>
+    <p style="margin-top:14px" class="sub">Mientras lo ves, pregúntate: cada ejemplo que dan, ¿es una meta de conocer o de saber hacer?</p>
+  </div>
+
+  <!-- RELATO -->
+  <div class="view" id="relato">
+    <button class="back" data-back>&#8249; Volver a las rutas</button>
+    <div class="panel">
+      <div class="kick">El relato · lectura de 5 minutos</div>
+      <h2>El cero de Diego</h2>
+
+      <p>Era viernes y Marina llevaba treinta y dos ensayos en el regazo. Daba quinto de primaria y estaba orgullosa de esa unidad. Habían pasado dos semanas con el ciclo del agua: videos, un experimento con una bolsa pegada a la ventana, una canción que hasta ella cantaba en el coche. Para cerrar, pidió lo de siempre, lo que se esperaba de un buen maestro: un ensayo de una página explicando el ciclo completo, con sus fases y sus causas.</p>
+
+      <p>Fue calificando rápido. Bien, bien, muy bien. Hasta que llegó al de Diego. Tres renglones torcidos, dos palabras mal cortadas al final de la línea, y en la esquina un dibujo pequeño de una nube con flechas. Nada más. Marina suspiró y escribió el número antes de pensarlo. Un cinco sobre cien. Casi un cero. Iba a pasar a la siguiente hoja cuando algo la detuvo.</p>
+
+      <p>Porque ella conocía a Diego. Lo tenía enfrente todos los días. Y el martes, cuando explicó la evaporación en voz alta, Diego había levantado la mano y había dicho, con sus manos dibujando el aire: "es como cuando mi abuela pone el nixtamal a hervir y el vidrio de la ventana se llena de gotitas". Toda la clase entendió la condensación en ese instante, gracias a él. Diego <b>sabía</b> el ciclo del agua. Lo sabía mejor que la mitad de los que sacaron noventa.</p>
+
+      <p>Entonces, ¿qué había medido ese cinco?</p>
+
+      <h3>La pregunta incómoda</h3>
+      <p>Marina se quedó viendo la hoja un buen rato. Y se hizo una pregunta que la iba a perseguir el resto del año: <span class="tag">¿mi meta era que conocieran el ciclo del agua, o que escribieran un ensayo?</span></p>
+
+      <p>La respuesta era obvia en cuanto se atrevió a decirla. Su meta era el ciclo del agua. El ensayo había sido solo el envase. Ella eligió "una página escrita" por costumbre, porque así se hace, porque así se lo pidieron a ella cuando era niña. Nunca decidió, en serio, que la escritura fuera lo que quería evaluar ese día. Simplemente vino incluida.</p>
+
+      <p>Y ese envase le quedaba grande a Diego. No porque no supiera ciencia. Porque escribir un texto ordenado de una página, para un niño al que le cuesta la escritura, es una montaña aparte. Diego había gastado toda su energía en pelear con las letras y no le quedó ninguna para mostrar lo que de verdad entendía. Su cinco no decía "no sabe el ciclo del agua". Decía "todavía le cuesta escribir". Eran dos cosas completamente distintas, y la calificación las había revuelto en un solo número que mentía.</p>
+
+      <h3>La sala de maestros</h3>
+      <p>Esa tarde Marina llevó la hoja de Diego a la sala de maestros. "Miren esto", dijo, medio en broma. "Sabe el ciclo del agua de memoria y le voy a poner casi cero". El maestro de matemáticas apenas volteó: "Bueno, si no lo escribe, no lo sabe". Marina se quedó pensando en esa frase toda la noche. ¿De verdad? ¿No saber escribirlo era lo mismo que no saberlo?</p>
+      <p>Al día siguiente le devolvió la pregunta. "Cuando tú evalúas si entienden las fracciones, ¿les pides un ensayo sobre fracciones?". Él se rió: "Claro que no, las resuelven". "Exacto", dijo Marina. "Tú separas el saber matemáticas del saber escribir. Yo, sin darme cuenta, los había pegado". Ahí cayó el veinte. Su ensayo medía dos cosas a la vez y las sumaba en una sola nota, como si fueran una: ciencia y redacción, revueltas, imposibles de distinguir después.</p>
+
+      <h3>Lo que hizo (y lo que no hizo)</h3>
+      <p>Aquí está la parte importante, porque es fácil malentenderla. Marina <b>no</b> bajó la exigencia. No le dijo a Diego "no te preocupes, con el dibujito basta". El muro seguía igual de alto para él que para todos: explicar el ciclo completo, con evaporación, condensación, precipitación y colección, y con las causas de cada paso. Nadie iba a pasar sin demostrar eso.</p>
+
+      <p>Lo único que cambió fue la <b>puerta</b>. El lunes llamó a Diego y le dijo: "Explícame el ciclo del agua como lo explicaste el martes, pero grábate en el celular. Dos minutos. Con tus palabras, con tus ejemplos". Diego se grabó en el patio. Habló dos minutos y medio sin trabarse. Explicó las cuatro fases, se detuvo en la condensación con lo del nixtamal, y hasta agregó algo que no venía en el libro: que en su pueblo la lluvia llega tarde cuando hace mucho calor. Lo bordó.</p>
+
+      <p>La rúbrica de Marina no cambió ni una palabra. Seguía pidiendo las cuatro fases y las causas. Lo único que cambió fue la <b>evidencia</b> que aceptó como válida. El ensayo escrito seguía disponible para quien lo prefiriera. Pero ya no era la única salida.</p>
+
+      <h3>Lo que Marina no esperaba</h3>
+      <p>Pasó algo más. Cuando abrió esa puerta para Diego, otros tres estudiantes pidieron grabarse también. Y no eran los que batallaban. Uno era de los de noventa: dijo que se explicaba mejor hablando. Marina se dio cuenta de que su ensayo de una página nunca había sido "el nivel exigente". Había sido, sin querer, un filtro que dejaba fuera a los que sabían ciencia pero no escribían rápido, y que ni siquiera favorecía a los demás. Le estaba pidiendo a todos que demostraran química a través de un examen de redacción escondido.</p>
+
+      <p>Al final del año, Marina seguía pidiendo ensayos. Muchos. Pero solo cuando la meta de verdad era escribir. Cuando lo que quería medir era la escritura, el ensayo era el muro y no lo movía: ahí Diego tenía que escribir, con más tiempo y con plantillas, pero escribir. Y cuando lo que quería medir era el contenido, dejaba que la evidencia entrara por varias puertas.</p>
+
+      <p>Con Diego pasó algo que Marina no anotó en ninguna rúbrica, pero que recuerda mejor que cualquier calificación. Dejó de esconderse en la última fila. Empezó a levantar la mano de nuevo, porque por fin tenía una forma de mostrar lo que sabía sin que lo traicionara la escritura. Y sí, siguió trabajando la redacción todo el año, con apoyos, sin prisa, porque era una habilidad que también valía la pena. Pero ya no era la aduana que decidía si Diego "sabía ciencia" o no. Eran dos caminos distintos, y Marina aprendió a caminarlos por separado. Ahora, antes de diseñar cualquier tarea, se hace la misma pregunta de aquel viernes, y le toma tres segundos: ¿lo que quiero medir es contenido, o es habilidad?</p>
+
+      <p class="sub">Esa es toda la diferencia. Si la meta de Marina hubiera sido "escribir un texto expositivo", la historia sería otra: ahí escribir <em>es</em> el muro y se queda. Pero no lo era. Por eso el envase se podía cambiar sin traicionar nada. La pregunta que le salvó el año fue una sola: ¿esto es contenido, o es habilidad?</p>
+    </div>
+  </div>
+
+  <!-- PRESENTACIÓN -->
+  <div class="view" id="presentacion">
+    <button class="back" data-back>&#8249; Volver a las rutas</button>
+    <div class="panel">
+      <div class="slide on"><div class="kick">La presentación</div><p class="big">Toda tarea persigue una meta. Hay dos tipos.</p><p>Y confundirlas es el error más común al calificar.</p></div>
+      <div class="slide"><div class="kick">Tipo 1</div><p class="big">Estándar de contenido</p><p>La meta es <b>conocer</b> algo. Ejemplos: el ciclo del agua, las causas de la Independencia, las partes de la célula, qué es una fracción.</p></div>
+      <div class="slide"><div class="kick">Tipo 2</div><p class="big">Estándar de habilidad</p><p>La meta es <b>saber hacer</b> algo. Ejemplos: escribir un texto persuasivo, hablar francés, resolver una ecuación, analizar una fuente.</p></div>
+      <div class="slide"><div class="kick">La prueba</div><p class="big">¿Conocer, o saber hacer?</p><p>Esa sola pregunta separa el muro (la meta) del envase (cómo lo pides). Hazla antes de diseñar cualquier tarea.</p></div>
+      <div class="slide"><div class="kick">Por qué importa · 1</div><p class="big">Si es contenido…</p><p>el contenido es el <b>muro</b>. El formato en que lo muestran (ensayo, diagrama, audio, maqueta) es una <b>puerta</b>. Ábrela sin culpa: sigues midiendo lo mismo.</p></div>
+      <div class="slide"><div class="kick">Por qué importa · 2</div><p class="big">Si es habilidad…</p><p>esa habilidad es el <b>muro</b> y se queda. Si enseñas a escribir, el escribir no se negocia. Pero abres las <b>otras</b> puertas: el tema, el estímulo, los andamios, el tiempo.</p></div>
+      <div class="slide"><div class="kick">La trampa</div><p class="big">Calificar contenido con una sola habilidad.</p><p>Pides un ensayo del ciclo del agua. Quien sabe el ciclo pero no redacta, reprueba. Mediste redacción cuando querías medir ciencia. La nota miente.</p></div>
+      <div class="slide"><div class="kick">En una tabla</div>
+        <table class="cmp"><tr><th>Meta</th><th>¿Tipo?</th><th>El muro</th><th>Puertas que abres</th></tr>
+        <tr><td>Conocer el ciclo del agua</td><td>Contenido</td><td>el ciclo</td><td>ensayo, diagrama, audio, maqueta</td></tr>
+        <tr><td>Escribir persuadiendo</td><td>Habilidad</td><td>escribir</td><td>tema, plantilla, ensayo oral previo, tiempo</td></tr>
+        <tr><td>Hablar francés</td><td>Habilidad</td><td>hablar</td><td>prompt a elegir, notas, grabar y repetir</td></tr></table>
+      </div>
+      <div class="slide"><div class="kick">En una frase</div><p class="big">Mismo muro. Más puertas.</p><p>El DUA no baja la meta. Solo multiplica los caminos válidos para llegar a ella. Y contenido vs habilidad te dice cuáles caminos abrir.</p></div>
+      <div class="nav">
+        <button id="prev" disabled>&#8249; Anterior</button>
+        <span class="dots" id="dots">1 / 9</span>
+        <button id="next">Siguiente &#8250;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTÍCULO -->
+  <div class="view" id="articulo">
+    <button class="back" data-back>&#8249; Volver a las rutas</button>
+    <div class="panel">
+      <div class="kick">El artículo · lectura de 5 minutos</div>
+      <h2>Contenido y habilidad: la lente que ordena el rediseño</h2>
+      <p>Cada cosa que pedimos en clase persigue una de dos metas. O queremos que el estudiante <b>conozca</b> algo (un estándar de contenido), o queremos que <b>sepa hacer</b> algo (un estándar de habilidad). Suena obvio. Y sin embargo, casi todos los pleitos sobre "bajar el nivel", "hacer trampa" o "eso no es justo" nacen de mezclar las dos sin darnos cuenta. Separarlas es lo que convierte al DUA de una buena intención en una decisión clara.</p>
+
+      <h3>Las dos metas, con calma</h3>
+      <p>Un <b>estándar de contenido</b> apunta a un saber: conocer las fases del ciclo del agua, entender la fotosíntesis, ubicar las causas de la Independencia, identificar las partes de la célula. Lo que importa es que el conocimiento quede. La forma en que lo demuestran es secundaria.</p>
+      <p>Un <b>estándar de habilidad</b> apunta a un hacer: escribir un texto persuasivo, sostener una conversación en francés, resolver una ecuación, analizar una fuente histórica, leer en voz alta con fluidez. Aquí el conocimiento no basta: hay que ejecutar. Y la ejecución es justo lo que se evalúa.</p>
+
+      <h3>La prueba de una sola pregunta</h3>
+      <p>Para cualquier tarea, pregúntate: <span class="tag">¿la meta es conocer algo o saber hacer algo?</span> "Que entiendan la fotosíntesis" es conocer, es contenido. "Que redacten un párrafo expositivo" es hacer, es habilidad. La mayoría de las tareas reales mezclan las dos, y ahí está el truco de todo el asunto: hay que separarlas antes de decidir qué se puede cambiar y qué no.</p>
+
+      <h3>Qué puedes abrir y qué debes dejar quieto</h3>
+      <p>Cuando la meta es <b>contenido</b>, el contenido es el muro y no se toca. Pero el formato en que el estudiante recibe la información y demuestra lo que sabe es una <b>puerta</b>. Da lo mismo que expliquen la fotosíntesis en un párrafo, un diagrama rotulado, un audio de un minuto o una maqueta: si el ciclo aparece completo y correcto, la meta se cumplió. Cambiar el formato no baja nada. Solo deja de castigar a quien sabe el contenido pero tropieza con un envase que ni siquiera era la meta.</p>
+      <p>Cuando la meta es <b>habilidad</b>, esa habilidad es el muro y se queda. Si tu objetivo es que aprendan a escribir argumentando, no puedes aceptar un audio en lugar del ensayo: perderías exactamente lo que querías medir. Pero eso no te deja sin margen. Puedes abrir las <b>otras</b> rampas: dejar que elijan el tema, dar plantillas de estructura y ejemplos modelo, permitir un borrador y un ensayo oral antes de escribir, ampliar el tiempo. El muro sigue siendo escribir. Lo que agregas son apoyos para escalarlo. Mismo muro, más andamios.</p>
+
+      <h3>La trampa más común</h3>
+      <p>El error que más nota baja injusta produce es calificar un estándar de contenido a través de una sola habilidad. El caso clásico es el ensayo de historia: querías saber si conocen las causas de la Revolución (contenido), pero solo aceptas un ensayo escrito (habilidad). El estudiante que domina la historia pero no redacta con soltura saca una nota baja que no dice nada sobre lo que sabe de historia. Mediste redacción disfrazada de historia. La calificación se volvió ruido.</p>
+      <p>Pasa en todas partes y casi nunca lo vemos. Un examen de matemáticas cronometrado y a mano mide, además del contenido, la velocidad para escribir. Una exposición oral para evaluar comprensión lectora mide, además, el aguante de hablar frente al grupo. Ninguna de esas habilidades extra estaba en la meta. Se colaron en el envase.</p>
+
+      <h3>El costo de no separarlas</h3>
+      <p>Cuando mezclamos contenido y habilidad en una sola nota, perdemos información y cometemos injusticias sin querer. Perdemos información porque un número que junta ciencia y redacción ya no nos dice en cuál de las dos hay que ayudar: no sabemos si repasar el ciclo del agua o trabajar la escritura. Y cometemos injusticias porque el mismo diseño beneficia siempre a los mismos, a quienes ya dominan el envase, y castiga siempre a los mismos, a quienes saben el contenido pero tropiezan con la forma. Con el tiempo, esos estudiantes aprenden algo peligroso: que no son buenos para la materia, cuando en realidad solo chocaban con una puerta cerrada.</p>
+
+      <h3>El mismo caso, en matemáticas</h3>
+      <p>No es solo cosa de ensayos. Imagina un examen de geometría donde el estudiante debe calcular áreas, pero el problema viene envuelto en un párrafo largo y denso. Un estudiante entiende perfectamente cómo calcular el área; lo que no logra es descifrar el enunciado. Reprueba. ¿Qué medimos? Si la meta era la geometría (contenido y habilidad matemática), la comprensión lectora del enunciado fue una barrera que no queríamos evaluar. La puerta a abrir es clara: leer el problema en voz alta, simplificar el lenguaje, acompañar con un dibujo. El muro, calcular el área, no se toca. La lectura densa, que nunca fue la meta, sí.</p>
+
+      <h3>Una nota sobre las rúbricas</h3>
+      <p>La rúbrica es donde esto se decide de verdad. Si en tu rúbrica de un trabajo de historia hay puntos por "ortografía y presentación" y esos puntos pesan tanto como los de "explica las causas", estás calificando dos estándares distintos con un solo instrumento. No está mal tener ambos, pero conviene saberlo y decidirlo a propósito, no por inercia. A veces la solución es tan simple como separar la nota en dos: una para el contenido, otra para la habilidad. Así cada una dice lo que de verdad mide.</p>
+
+      <h3>Dos objeciones, respondidas</h3>
+      <p><b>"Es que tienen que saber esto."</b> Correcto, y nadie lo discute. Si es un estándar de contenido, ese contenido es el muro y el DUA jamás lo baja. Lo único que hace es abrir el formato para que más estudiantes puedan llegar a ese mismo contenido. Exigir el saber y abrir el cómo no son opuestos.</p>
+      <p><b>"No puedo dejar que lo muestren de cualquier forma."</b> Depende. Si el "cómo" ES la meta, tienes razón: si enseñas a escribir, se escribe. Pero si el "cómo" era solo el envase del contenido, entonces sí es negociable, y aferrarte a él solo castiga a quien sabe.</p>
+
+      <h3>Cómo aplicarlo el lunes</h3>
+      <ul>
+        <li>Toma una tarea real que ya usas.</li>
+        <li>Pregúntate: ¿la meta es conocer o saber hacer? Escribe el muro en una frase.</li>
+        <li>Si es contenido, abre el formato de entrega: ofrece dos o tres caminos válidos.</li>
+        <li>Si es habilidad, deja el método y abre las otras rampas: elección, andamios, tiempo.</li>
+        <li>Revisa tu rúbrica: ¿estás dando puntos por algo que no era la meta? Sepáralo.</li>
+      </ul>
+
+      <h3>Ejemplos por nivel</h3>
+      <ul>
+        <li><b>Preescolar:</b> "identificar los colores" es contenido; señalar, clasificar o nombrar son puertas. "Recortar sobre la línea" es habilidad: ahí el recorte es el muro, y abres el tiempo y el tipo de tijera, no la meta.</li>
+        <li><b>Primaria:</b> "entender el ciclo del agua" es contenido, abre el formato de entrega. "Sumar con reagrupación" es habilidad: el procedimiento es el muro; abre el estímulo, el material concreto y el apoyo visual.</li>
+        <li><b>Secundaria:</b> "analizar las causas de una guerra" mezcla contenido (las causas) con la habilidad de analizar. Decide cuál calificas hoy. Si es el contenido, el ensayo es puerta. Si es analizar, el análisis se queda y abres el resto.</li>
+        <li><b>Prepa:</b> "argumentar por escrito" es habilidad casi pura: el ensayo se queda, pero el tema, el andamiaje, el número de borradores y el tiempo son todos negociables sin perder la meta.</li>
+      </ul>
+
+      <h3>¿Y funciona?</h3>
+      <p>La evidencia es alentadora y honesta a la vez. Las revisiones de investigación reportan mejoras en la participación y en cómo los estudiantes se involucran con el aprendizaje. Al mismo tiempo, los propios autores piden más estudios sobre resultados duros, como calificaciones a largo plazo. En corto: es un enfoque prometedor y con respaldo razonable, no una varita mágica. Se usa con cabeza, no como moda.</p>
+
+      <p class="sub">En una frase: nombra el muro (contenido o habilidad), y todo lo demás se vuelve una puerta que puedes abrir sin culpa.</p>
+
+      <div class="refs">
+        <b>Para profundizar.</b> CAST (2018). <em>Universal Design for Learning Guidelines 3.0</em>. Alba Pastor, C. (coord.) (2022). <em>Enseñar pensando en todos los estudiantes. El modelo DUA.</em> Ediciones SM. Meyer, Rose y Gordon (2014). <em>Universal Design for Learning: Theory and Practice.</em> Wiggins y McTighe (2005), sobre distinguir la meta real de la evidencia, en <em>Understanding by Design.</em>
+      </div>
+    </div>
+  </div>
+  <!-- DIAGNÓSTICO -->
+  <div class="view" id="diagnostico">
+    <button class="back" data-back>&#8249; Volver a las rutas</button>
+    <div class="panel">
+      <div class="kick">El diagnóstico · taller de 5 minutos</div>
+      <h2>Pon tus tareas a prueba</h2>
+      <p class="sub" style="margin-top:0">Vas a rediseñar <b>tres</b> tareas, una por una. Usa las que anotaste en el Menti. Al final te quedan tres listas para llevar al tablero.</p>
+      <div class="dg">
+        <div class="dgprog">Tarea <span id="dgn">1</span> de 3</div>
+
+        <div class="step on" id="dgS1">
+          <p class="q">Escribe una tarea real que pones en tu clase.</p>
+          <input type="text" id="dgtask" placeholder="Ej. ensayo sobre las causas de la Revolución" autocomplete="off">
+          <div class="nav"><span></span><button id="dgTo2">Siguiente &#8250;</button></div>
+        </div>
+
+        <div class="step" id="dgS2">
+          <p class="q">Para <span id="dgecho">esa tarea</span>, ¿cuál es la meta principal?</p>
+          <div class="opts">
+            <button class="opt" data-k="c"><b>Que CONOZCAN algo</b><span>un hecho, un concepto, un proceso</span></button>
+            <button class="opt" data-k="h"><b>Que SEPAN HACER algo</b><span>una habilidad, un procedimiento</span></button>
+          </div>
+        </div>
+
+        <div class="step" id="dgS3">
+          <div class="wallnote" id="dgwall"></div>
+          <p class="q">Abre tres puertas. Escribe una idea concreta en cada una.</p>
+          <label>Compromiso <span class="lh">enganche y elección</span></label>
+          <input type="text" id="dgD1" autocomplete="off">
+          <label>Representación <span class="lh">cómo recibe la información</span></label>
+          <input type="text" id="dgD2" autocomplete="off">
+          <label>Acción y expresión <span class="lh">cómo demuestra lo que sabe</span></label>
+          <input type="text" id="dgD3" autocomplete="off">
+          <div class="nav"><span></span><button id="dgSave">Guardar tarea &#8250;</button></div>
+        </div>
+
+        <div id="dgsum"></div>
+
+        <div class="step" id="dgDone">
+          <div class="result show">
+            <h4>¡Listo! Rediseñaste tres tareas.</h4>
+            <p>Arriba tienes las tres, con su muro y sus puertas. Toma una captura o pásalas al tablero de FigJam. Ya piensas como diseñadora o diseñador: nombras el muro y abres puertas.</p>
+          </div>
+          <button class="again" id="dgrestart">Empezar de nuevo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var visited={}, cnt=0;
+  var home=document.getElementById('home');
+  var views=document.querySelectorAll('.view');
+  var cntEl=document.getElementById('cnt'), needEl=document.getElementById('need');
+
+  function updateStatus(){
+    cntEl.textContent=Math.min(cnt,3);
+    if(!needEl) return;
+    if(!visited['video']){ needEl.textContent='el video es obligatorio, velo primero.'; needEl.style.color=''; }
+    else if(cnt<3){ needEl.textContent='ya viste el video; elige '+(3-cnt)+' ruta(s) más.'; needEl.style.color=''; }
+    else { needEl.textContent='¡listo! ya puedes seguir con la sesión.'; needEl.style.color='var(--pine)'; }
+  }
+
+  function open(id){
+    home.classList.add('hidden');
+    views.forEach(function(v){ v.classList.toggle('active', v.id===id); });
+    window.scrollTo(0,0);
+    if(id==='diagnostico') dgReset();
+    if(!visited[id]){ visited[id]=true; cnt++;
+      var card=document.querySelector('.card[data-view="'+id+'"]'); if(card) card.classList.add('done'); }
+    updateStatus();
+  }
+  function goHome(){
+    home.classList.remove('hidden');
+    views.forEach(function(v){ v.classList.remove('active'); });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.card').forEach(function(c){ c.addEventListener('click', function(){ open(c.dataset.view); }); });
+  document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click', goHome); });
+
+  // diagnostico worksheet
+  var dgIndex=0, dgWall=null;
+  function dgEl(id){ return document.getElementById(id); }
+  function dgShow(step){ ['dgS1','dgS2','dgS3','dgDone'].forEach(function(s){ var e=dgEl(s); if(e) e.classList.toggle('on', s===step); }); }
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function dgClear(){ ['dgtask','dgD1','dgD2','dgD3'].forEach(function(id){ var e=dgEl(id); if(e) e.value=''; }); dgWall=null; }
+  function dgReset(){ if(!dgEl('dgS1')) return; dgIndex=0; dgClear(); if(dgEl('dgn')) dgEl('dgn').textContent='1'; if(dgEl('dgsum')) dgEl('dgsum').innerHTML=''; dgShow('dgS1'); }
+  function dgAddCard(t){
+    var wallTxt = t.wall==='Contenido' ? 'Contenido (el formato es puerta)' : 'Habilidad (la habilidad se queda)';
+    var h='<div class="dgcard"><h5>Tarea '+(t.i+1)+': '+esc(t.name)+'</h5>'+
+      '<div class="doorline"><b>Muro:</b> '+wallTxt+'</div>'+
+      '<div class="doorline"><b>Compromiso:</b> '+esc(t.d1||'—')+'</div>'+
+      '<div class="doorline"><b>Representación:</b> '+esc(t.d2||'—')+'</div>'+
+      '<div class="doorline"><b>Acción y expresión:</b> '+esc(t.d3||'—')+'</div></div>';
+    dgEl('dgsum').insertAdjacentHTML('beforeend', h);
+  }
+  if(dgEl('dgTo2')){
+    dgEl('dgTo2').addEventListener('click', function(){
+      var t=dgEl('dgtask').value.trim();
+      if(!t){ dgEl('dgtask').focus(); dgEl('dgtask').placeholder='Escribe la tarea primero…'; return; }
+      dgEl('dgecho').textContent='"'+t+'"'; dgShow('dgS2');
+    });
+    dgEl('dgtask').addEventListener('keydown', function(e){ if(e.key==='Enter') dgEl('dgTo2').click(); });
+
+    document.querySelectorAll('#dgS2 .opt').forEach(function(o){
+      o.addEventListener('click', function(){
+        if(o.dataset.k==='c'){
+          dgWall='Contenido';
+          dgEl('dgwall').innerHTML='<b>Muro: el contenido.</b> La meta es que lo conozcan. El formato es puerta: abre las tres con libertad, sin bajar el contenido.';
+          dgEl('dgD3').placeholder='Ej. en párrafo, audio, diagrama rotulado o maqueta';
+        } else {
+          dgWall='Habilidad';
+          dgEl('dgwall').innerHTML='<b>Muro: la habilidad.</b> Esa destreza se queda. Si la habilidad es escribir o hablar, esta última puerta no cambia; abre con fuerza las otras y suma tiempo y andamios.';
+          dgEl('dgD3').placeholder='Mantén el método; agrega plantilla, borrador y más tiempo';
+        }
+        dgEl('dgD1').placeholder='Ej. deja elegir el tema, el caso o el ejemplo';
+        dgEl('dgD2').placeholder='Ej. video + texto en dos niveles + audio';
+        dgShow('dgS3');
+      });
+    });
+
+    dgEl('dgSave').addEventListener('click', function(){
+      dgAddCard({ i:dgIndex, name:dgEl('dgtask').value.trim(), wall:dgWall,
+        d1:dgEl('dgD1').value.trim(), d2:dgEl('dgD2').value.trim(), d3:dgEl('dgD3').value.trim() });
+      dgIndex++;
+      if(dgIndex>=3){ dgShow('dgDone'); }
+      else { dgEl('dgn').textContent=(dgIndex+1); dgClear(); dgEl('dgtask').placeholder='Ej. guía de 30 ecuaciones para el examen'; dgShow('dgS1'); }
+    });
+    dgEl('dgrestart').addEventListener('click', dgReset);
+  }
+  updateStatus();
+
+  // slideshow
+  var slides=document.querySelectorAll('#presentacion .slide');
+  var idx=0, prev=document.getElementById('prev'), next=document.getElementById('next'), dots=document.getElementById('dots');
+  function show(i){
+    idx=Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach(function(s,k){ s.classList.toggle('on', k===idx); });
+    dots.textContent=(idx+1)+' / '+slides.length;
+    prev.disabled=(idx===0); next.disabled=(idx===slides.length-1);
+  }
+  if(next){ next.addEventListener('click', function(){ show(idx+1); }); prev.addEventListener('click', function(){ show(idx-1); }); }
+  document.addEventListener('keydown', function(e){
+    if(!document.getElementById('presentacion').classList.contains('active')) return;
+    if(e.key==='ArrowRight') show(idx+1); if(e.key==='ArrowLeft') show(idx-1);
+  });
+</script>
+</body>
+</html>
